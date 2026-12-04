@@ -472,7 +472,7 @@ export default function UsuariosPage() {
     <div className="max-w-7xl mx-auto space-y-6 relative">
       
       {toast.visible && (
-        <div className={`fixed bottom-6 right-6 z-[100] flex items-start gap-3 p-4 rounded-lg shadow-xl border animate-in slide-in-from-bottom-5 fade-in duration-300 min-w-[300px] ${
+        <div className={`fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-[100] flex items-start gap-3 p-4 rounded-lg shadow-xl border animate-in slide-in-from-bottom-5 fade-in duration-300 sm:min-w-[300px] ${
           toast.type === "success" ? "bg-white border-green-100" : "bg-white border-red-100"
         }`}>
           {toast.type === "success" ? (

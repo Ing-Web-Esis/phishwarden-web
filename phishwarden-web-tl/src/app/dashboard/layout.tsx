@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { 
   LayoutGrid, Send, BookOpen, Globe, Users, BarChart2, 
-  Settings, HelpCircle, Bell, ChevronDown, Shield, MoreHorizontal, LogOut, User
+  Settings, HelpCircle, Bell, ChevronDown, MoreHorizontal, LogOut, User, Menu, X
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -18,10 +18,12 @@ import { apiClient } from "@/lib/api-client";
 import type { AdminProfile } from "@/lib/types";
 
 const Logo = () => (
-  <div className="flex items-center gap-2 px-2">
-    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E5A93C]">
-      <Shield className="h-5 w-5 text-[#283F50]" />
-    </div>
+  <div className="flex items-center gap-2.5 px-2">
+    <img
+      src="/logo.svg"
+      alt="PhishWarden"
+      className="h-8 w-8 rounded-lg object-cover"
+    />
     <span className="text-lg font-bold text-white tracking-wide">PhishWarden</span>
   </div>
 );
@@ -40,6 +42,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const [isMounted, setIsMounted] = useState<boolean>(false);
   const [adminUser, setAdminUser] = useState<AdminProfile | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -128,10 +135,30 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden relative">
-      <aside className="w-[260px] flex-shrink-0 bg-[#283F50] flex flex-col justify-between overflow-y-auto">
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-[260px] flex-shrink-0 bg-[#283F50] flex flex-col justify-between overflow-y-auto transform transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
+          mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+        }`}
+      >
         <div>
-          <div className="h-20 flex items-center px-6">
+          <div className="h-20 flex items-center justify-between px-6">
             <Logo />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+              aria-label="Cerrar menú"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
 
           <div className="px-6 mb-6">
@@ -301,39 +328,49 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center text-sm">
-            <span className="text-slate-400">PhishWarden</span>
-            <span className="mx-2 text-slate-300">/</span>
-            <span className="font-semibold text-[#283F50]">
-              {pathname === "/dashboard/perfil"
-                ? "Mi perfil"
-                : isConfiguracion
-                ? "Configuración"
-                : isAyuda
-                ? "Centro de ayuda"
-                : isCampanas
-                ? "Campañas"
-                : isPortales
-                ? "Portales Simulados"
-                : isPlantillas
-                ? "Plantillas"
-                : isUsuarios
-                ? "Usuarios"
-                : isReportes
-                ? "Reportes ejecutivos"
-                : "Vista general"}
-            </span>
+        <header className="h-16 sm:h-20 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden h-9 w-9 flex items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors flex-shrink-0"
+              aria-label="Abrir menú"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center text-sm min-w-0 truncate">
+              <span className="text-slate-400 hidden sm:inline">PhishWarden</span>
+              <span className="mx-2 text-slate-300 hidden sm:inline">/</span>
+              <span className="font-semibold text-[#283F50] truncate">
+                {pathname === "/dashboard/perfil"
+                  ? "Mi perfil"
+                  : isConfiguracion
+                  ? "Configuración"
+                  : isAyuda
+                  ? "Centro de ayuda"
+                  : isCampanas
+                  ? "Campañas"
+                  : isPortales
+                  ? "Portales Simulados"
+                  : isPlantillas
+                  ? "Plantillas"
+                  : isUsuarios
+                  ? "Usuarios"
+                  : isReportes
+                  ? "Reportes ejecutivos"
+                  : "Vista general"}
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 flex-shrink-0">
             <button className="h-9 w-9 flex items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
               <Bell className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-8">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

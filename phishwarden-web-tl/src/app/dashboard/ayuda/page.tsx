@@ -241,12 +241,12 @@ Equipo de Seguridad de la Información - ${nombreEmpresa}`;
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Cabecera y Buscador */}
-      <div className="bg-gradient-to-r from-[#283F50] to-[#1E2F3C] text-white p-8 rounded-2xl shadow-sm space-y-6">
+      <div className="bg-gradient-to-r from-[#283F50] to-[#1E2F3C] text-white p-5 sm:p-8 rounded-2xl shadow-sm space-y-6">
         <div>
           <span className="text-xs font-bold text-[#E5A93C] uppercase tracking-wider">
             Soporte y Base de Conocimiento
           </span>
-          <h1 className="text-3xl font-semibold tracking-tight mt-1">Centro de Ayuda PhishWarden</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">Centro de Ayuda PhishWarden</h1>
           <p className="text-sm text-slate-300 max-w-2xl mt-1 leading-relaxed">
             Encuentra guías operativas, directrices de simulación, instructivos descargables para tus colaboradores y verifica el estado de la infraestructura en tiempo real.
           </p>

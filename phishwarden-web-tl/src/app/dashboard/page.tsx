@@ -265,9 +265,9 @@ export default function DashboardHomePage() {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Cabecera dinámica y botón de recarga (Renderizado instantáneo) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <h1 className="text-3xl font-semibold text-[#283F50] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-[#283F50] tracking-tight">
             {saludoHora}, {primerNombre || "Administrador"}
           </h1>
           <p className="text-slate-500 mt-1">
@@ -626,8 +626,8 @@ export default function DashboardHomePage() {
       </div>
 
       {/* Actividades y Campañas Recientes */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h3 className="text-lg font-semibold text-[#283F50]">Campañas recientes</h3>
             <p className="text-sm text-slate-500">Últimos simulacros registrados en la plataforma</p>
@@ -669,7 +669,7 @@ export default function DashboardHomePage() {
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold text-[#283F50]">{camp.name}</h4>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 mt-0.5">
                       <span className="capitalize">{camp.shippingMethod?.replace("_", " ")}</span>
                       <span>·</span>
                       <span className="flex items-center gap-1">
