@@ -4,7 +4,6 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
-  Shield,
   Building2,
   User,
   Mail,
@@ -224,9 +223,11 @@ function RegistroContent() {
         {/* Header / Logo */}
         <div className="flex flex-col items-center text-center space-y-3">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-[#E5A93C] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <Shield className="w-6 h-6 text-white" />
-            </div>
+            <img
+              src="/logo.svg"
+              alt="PhishWarden"
+              className="w-10 h-10 rounded-xl object-cover shadow-sm group-hover:scale-105 transition-transform"
+            />
             <span className="text-2xl font-bold tracking-tight text-[#283F50]">
               PhishWarden
             </span>
@@ -444,6 +445,7 @@ function RegistroContent() {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     required
+                    minLength={8}
                     placeholder="Mínimo 8 caracteres"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -461,6 +463,18 @@ function RegistroContent() {
                     )}
                   </button>
                 </div>
+                <p
+                  className={`text-[11px] flex items-center gap-1 ${
+                    password.length === 0
+                      ? "text-slate-400"
+                      : password.length >= 8
+                      ? "text-emerald-600 font-medium"
+                      : "text-amber-600 font-medium"
+                  }`}
+                >
+                  {password.length >= 8 && <Check className="h-3 w-3" />}
+                  <span>Mínimo 8 caracteres ({password.length}/8)</span>
+                </p>
               </div>
 
               {/* Confirm Password */}
@@ -477,6 +491,7 @@ function RegistroContent() {
                     id="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
                     required
+                    minLength={8}
                     placeholder="Repite la contraseña"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}

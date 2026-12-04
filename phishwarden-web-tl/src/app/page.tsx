@@ -18,9 +18,11 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-[#E5A93C] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <Shield className="w-6 h-6 text-white" />
-            </div>
+            <img
+              src="/logo.svg"
+              alt="PhishWarden"
+              className="w-10 h-10 rounded-xl object-cover shadow-sm group-hover:scale-105 transition-transform"
+            />
             <span className="text-2xl font-bold tracking-tight text-[#283F50]">
               PhishWarden
             </span>
@@ -568,9 +570,11 @@ export default function HomePage() {
       <footer className="border-t border-slate-200 bg-white py-10">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#E5A93C] flex items-center justify-center shadow-sm">
-              <Shield className="w-5 h-5 text-white" />
-            </div>
+            <img
+              src="/logo.svg"
+              alt="PhishWarden"
+              className="w-8 h-8 rounded-lg object-cover shadow-sm"
+            />
             <span className="text-lg font-bold text-[#283F50]">PhishWarden</span>
           </div>
 

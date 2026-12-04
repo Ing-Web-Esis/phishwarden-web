@@ -351,7 +351,7 @@ export default function CampanasPage() {
       {/* Toast de Notificaciones */}
       {toast.visible && (
         <div
-          className={`fixed bottom-6 right-6 z-[100] flex items-start gap-3 p-4 rounded-xl shadow-2xl border animate-in slide-in-from-bottom-5 fade-in duration-300 min-w-[320px] ${
+          className={`fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-[100] flex items-start gap-3 p-4 rounded-xl shadow-2xl border animate-in slide-in-from-bottom-5 fade-in duration-300 sm:min-w-[320px] ${
             toast.type === "success"
               ? "bg-white border-emerald-200 text-slate-800"
               : "bg-white border-rose-200 text-slate-800"
@@ -384,7 +384,7 @@ export default function CampanasPage() {
       {/* CABECERA */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[#283F50] tracking-tight">Gestión de Campañas</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#283F50] tracking-tight">Gestión de Campañas</h1>
           <p className="text-slate-500 text-sm mt-1">
             Diseña, programa y analiza simulaciones de ciberataques contra tus colaboradores.
           </p>

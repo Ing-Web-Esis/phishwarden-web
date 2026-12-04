@@ -25,9 +25,9 @@ export function AnalyticsHeader({
   const hasActiveFilters = Boolean(desde || hasta);
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
       <div>
-        <h1 className="text-2xl font-bold text-[#283F50] tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-bold text-[#283F50] tracking-tight">
           Reportes Ejecutivos y Analítica
         </h1>
         <p className="text-sm text-slate-500 mt-1">
