@@ -15,15 +15,15 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#FAFAF8] text-[#283F50] selection:bg-[#E5A93C]/20 font-sans">
       {/* 1. Header / Navbar */}
       <header className="sticky top-0 z-50 bg-[#FAFAF8]/90 backdrop-blur-md border-b border-slate-200/60">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-16 sm:h-20 py-2.5 sm:py-0 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group shrink-0">
             <img
               src="/logo.svg"
               alt="PhishWarden"
-              className="w-10 h-10 rounded-xl object-cover shadow-sm group-hover:scale-105 transition-transform"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl object-cover shadow-sm group-hover:scale-105 transition-transform shrink-0"
             />
-            <span className="text-2xl font-bold tracking-tight text-[#283F50]">
+            <span className="text-[17px] sm:text-2xl font-bold tracking-tight text-[#283F50] whitespace-nowrap">
               PhishWarden
             </span>
           </Link>
@@ -42,19 +42,19 @@ export default function HomePage() {
           </nav>
 
           {/* Action buttons (Theme toggle omitted as per instructions) */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
             <Link
               href="/login"
-              className="text-sm font-medium text-[#283F50] hover:text-[#E5A93C] transition-colors px-3 py-2"
+              className="text-xs sm:text-sm font-medium text-[#283F50] hover:text-[#E5A93C] transition-colors px-2 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap"
             >
               Iniciar sesión
             </Link>
             <Link
               href="/registro?plan=professional"
-              className="text-sm font-medium bg-[#E5A93C] hover:bg-[#d6992d] text-white px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition-all flex items-center gap-1.5"
+              className="text-xs sm:text-sm font-medium bg-[#E5A93C] hover:bg-[#d6992d] text-white px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-lg shadow-sm hover:shadow transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"
             >
               <span>Solicitar acceso</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden sm:inline" />
             </Link>
           </div>
         </div>

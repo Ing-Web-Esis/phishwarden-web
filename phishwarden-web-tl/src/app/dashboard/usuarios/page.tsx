@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { 
   Upload, FileSpreadsheet, Search, MoreHorizontal, Loader2, AlertCircle, 
   ChevronLeft, ChevronRight, Plus, X, CheckCircle2, Eye, Edit, Trash2,
-  Smartphone, Copy, Check
+  Smartphone, Copy, Check, Download, ExternalLink
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,17 @@ function isValidUUID(id: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 }
 
+// Enlace configurable para descargar la app móvil PhishWarden (reemplazar cuando se proporcione el enlace final)
+const MOBILE_APP_DOWNLOAD_URL = process.env.NEXT_PUBLIC_MOBILE_APP_URL || "#descargar-app-movil";
+
+function escapeCsvCell(value: string | number | null | undefined): string {
+  const str = String(value ?? "");
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes(";")) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 export default function UsuariosPage() {
   const [empleados, setEmpleados] = useState<EmployeeSummaryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -52,6 +63,9 @@ export default function UsuariosPage() {
   const [filtroRiesgo, setFiltroRiesgo] = useState<"todos" | "bajo" | "medio" | "critico">("todos");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isImportingCsv, setIsImportingCsv] = useState(false);
+  const [isExportingCsv, setIsExportingCsv] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [selectedEmpleado, setSelectedEmpleado] = useState<(EmployeeSummaryItem & Partial<EmployeeDetail>) | null>(null);
@@ -236,6 +250,7 @@ export default function UsuariosPage() {
       return;
     }
 
+    setIsImportingCsv(true);
     const fileFormData = new FormData();
     fileFormData.append("file", file);
 
@@ -245,6 +260,7 @@ export default function UsuariosPage() {
         fileFormData
       );
       showToast("Éxito", "Directorio importado correctamente.", "success");
+      setIsImportModalOpen(false);
       setReloadTrigger(prev => prev + 1);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -253,7 +269,110 @@ export default function UsuariosPage() {
         showToast("Error de conexión", "No se pudo subir el archivo.", "error");
       }
     } finally {
+      setIsImportingCsv(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleDownloadCsvTemplate = () => {
+    const headers = ["nombre", "correo", "departamento", "telefono"];
+    const exampleRows = [
+      ["Ana Gómez", "ana.gomez@empresa.com", "Finanzas", "+51 987654321"],
+      ["Carlos Pérez", "carlos.perez@empresa.com", "Tecnología", "+51 912345678"],
+    ];
+    const csvLines = [
+      headers.join(","),
+      ...exampleRows.map((row) => row.map(escapeCsvCell).join(",")),
+    ];
+    const csvContent = "\uFEFF" + csvLines.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "plantilla-usuarios-phishwarden.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+    showToast("Plantilla descargada", "Usa este archivo como guía respetando el orden de columnas.", "success");
+  };
+
+  const handleExportUsersCsv = async () => {
+    const empresaId = localStorage.getItem("empresaId");
+    if (!empresaId) {
+      showToast("Error de sesión", "Vuelve a iniciar sesión.", "error");
+      return;
+    }
+
+    setIsExportingCsv(true);
+    try {
+      const params: Record<string, string | number> = {
+        page: 1,
+        limit: Math.max(totalRegistros, 1000),
+      };
+      if (debouncedSearch) params.search = debouncedSearch;
+      if (departamentoFiltro?.id) params.departmentId = Number(departamentoFiltro.id);
+
+      const response = await apiClient.get<
+        PaginatedResponse<EmployeeSummaryItem> | EmployeeSummaryItem[]
+      >(`/empresas/${empresaId}/empleados`, { params });
+
+      let list: EmployeeSummaryItem[] = [];
+      if (response && !Array.isArray(response) && Array.isArray(response.data)) {
+        list = response.data;
+      } else if (Array.isArray(response)) {
+        list = response;
+      } else {
+        list = empleadosMostrados;
+      }
+
+      const filteredList = list.filter((emp) => {
+        const score = Number(emp.scoreRiesgo ?? emp.score ?? 0);
+        if (filtroRiesgo === "bajo") return score < 30;
+        if (filtroRiesgo === "medio") return score >= 30 && score < 70;
+        if (filtroRiesgo === "critico") return score >= 70;
+        return true;
+      });
+
+      if (filteredList.length === 0) {
+        showToast("Sin registros", "No hay usuarios para exportar con los filtros actuales.", "error");
+        return;
+      }
+
+      const headers = ["nombre", "correo", "departamento", "telefono", "score_riesgo"];
+      const rows = filteredList.map((emp) => {
+        const nombre = emp.nombre || emp.name || "";
+        const correo = emp.correo || emp.email || "";
+        const departamento =
+          typeof emp.departamento === "object" && emp.departamento
+            ? emp.departamento.nombre || ""
+            : emp.departamento || "General";
+        const telefono = emp.telefono || emp.phone || "";
+        const score = emp.scoreRiesgo ?? emp.score ?? 0;
+        return [nombre, correo, departamento, telefono, score]
+          .map(escapeCsvCell)
+          .join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `usuarios-phishwarden-empresa-${empresaId}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      showToast("CSV exportado", `Se exportaron ${filteredList.length} usuarios correctamente.`, "success");
+    } catch (err) {
+      if (err instanceof ApiError) {
+        showToast("Error al exportar", err.message || "No se pudo generar el CSV.", "error");
+      } else {
+        showToast("Error de conexión", "No se pudo exportar la lista de usuarios.", "error");
+      }
+    } finally {
+      setIsExportingCsv(false);
     }
   };
 
@@ -678,6 +797,152 @@ export default function UsuariosPage() {
         </div>
       )}
 
+      {/* MODAL FORMATO E IMPORTACIÓN CSV */}
+      {isImportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm px-4 py-6 overflow-y-auto">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-200 my-auto">
+            <div className="flex justify-between items-center px-6 py-4 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-lg bg-[#283F50]/10 text-[#283F50] flex items-center justify-center">
+                  <FileSpreadsheet className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-[#283F50]">Importar usuarios desde CSV</h2>
+                  <p className="text-xs text-slate-500">Verifica el formato y orden de columnas antes de subir tu archivo</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isImportingCsv && setIsImportModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              <div className="bg-amber-50/70 border border-amber-200/80 rounded-lg p-3.5 text-xs text-amber-900 space-y-1">
+                <p className="font-semibold">Reglas del archivo CSV:</p>
+                <ul className="list-disc pl-4 space-y-0.5 text-amber-800">
+                  <li>La <strong>primera fila</strong> debe ser el encabezado y se omitirá durante el registro.</li>
+                  <li>Las columnas deben respetar estrictamente el siguiente <strong>orden</strong> (delimitadas por coma <code className="bg-white/80 px-1 rounded">,</code> o punto y coma <code className="bg-white/80 px-1 rounded">;</code>).</li>
+                  <li>Si un departamento aún no existe, se creará automáticamente en tu organización.</li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
+                  Orden obligatorio de columnas
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-[#283F50]">1. nombre</span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Obligatorio</span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">Nombre completo del colaborador.</p>
+                  </div>
+                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-[#283F50]">2. correo</span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Obligatorio</span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">Correo electrónico corporativo único.</p>
+                  </div>
+                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-[#283F50]">3. departamento</span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200/70 text-slate-600">Opcional</span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">Área asignada (por defecto &quot;General&quot;).</p>
+                  </div>
+                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/70">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-[#283F50]">4. telefono</span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200/70 text-slate-600">Opcional</span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">Teléfono con código país (ej. +51 987654321).</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                  Ejemplo de estructura
+                </h3>
+                <div className="border border-slate-200 rounded-lg overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-100 text-[#283F50] font-mono border-b border-slate-200">
+                      <tr>
+                        <th className="py-2 px-3">nombre</th>
+                        <th className="py-2 px-3">correo</th>
+                        <th className="py-2 px-3">departamento</th>
+                        <th className="py-2 px-3">telefono</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-600 bg-white">
+                      <tr>
+                        <td className="py-2 px-3">Ana Gómez</td>
+                        <td className="py-2 px-3">ana.gomez@empresa.com</td>
+                        <td className="py-2 px-3">Finanzas</td>
+                        <td className="py-2 px-3">+51 987654321</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 px-3">Carlos Pérez</td>
+                        <td className="py-2 px-3">carlos.perez@empresa.com</td>
+                        <td className="py-2 px-3">Tecnología</td>
+                        <td className="py-2 px-3">+51 912345678</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-50 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleDownloadCsvTemplate}
+                className="bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
+              >
+                <Download className="mr-2 h-4 w-4 text-[#283F50]" />
+                Descargar plantilla CSV
+              </Button>
+              <div className="flex items-center gap-2.5 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsImportModalOpen(false)}
+                  disabled={isImportingCsv}
+                  className="bg-white border-slate-200"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isImportingCsv}
+                  className="bg-[#283F50] hover:bg-[#1a2936] text-white"
+                >
+                  {isImportingCsv ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Importando...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="mr-2 h-4 w-4" />
+                      Seleccionar archivo CSV
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* CABECERA */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
         <div>
@@ -690,45 +955,74 @@ export default function UsuariosPage() {
       </div>
 
       {/* TARJETA CÓDIGO DE VINCULACIÓN MÓVIL */}
-      <div className="bg-white rounded-xl p-5 md:p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="flex items-start md:items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-slate-100 flex items-center justify-center text-[#283F50] border border-slate-200 flex-shrink-0">
-            <Smartphone className="h-6 w-6" />
+      <div className="bg-white rounded-xl p-5 md:p-6 border border-slate-200 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="flex items-start md:items-center gap-4">
+            <div className="h-12 w-12 rounded-xl bg-slate-100 flex items-center justify-center text-[#283F50] border border-slate-200 flex-shrink-0">
+              <Smartphone className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-800 text-base">Código de vinculación móvil</h3>
+              <p className="text-xs md:text-sm text-slate-500 mt-0.5">
+                Los colaboradores utilizan este código junto a su correo corporativo para vincular la aplicación móvil PhishWarden.
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="font-semibold text-slate-800 text-base">Código de vinculación móvil</h3>
-            <p className="text-xs md:text-sm text-slate-500 mt-0.5">
-              Los colaboradores utilizan este código junto a su correo corporativo para vincular la aplicación móvil PhishWarden.
-            </p>
+          <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg p-2 pl-3 self-start md:self-auto">
+            <div className="flex flex-col pr-1">
+              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Código de acceso</span>
+              <span className="font-mono text-base font-bold text-[#283F50] tracking-wider">
+                {codigoAcceso || "..."}
+              </span>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleCopyCodigo}
+              disabled={!codigoAcceso}
+              className="h-9 px-3 bg-white hover:bg-slate-50 border-slate-200 text-slate-700 font-medium transition-all"
+            >
+              {codigoCopiado ? (
+                <>
+                  <Check className="h-4 w-4 mr-1.5 text-emerald-600" />
+                  <span className="text-emerald-700 text-xs font-semibold">Copiado</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4 mr-1.5 text-slate-500" />
+                  <span className="text-xs font-medium">Copiar</span>
+                </>
+              )}
+            </Button>
           </div>
         </div>
-        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg p-2 pl-3 self-start md:self-auto">
-          <div className="flex flex-col pr-1">
-            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Código de acceso</span>
-            <span className="font-mono text-base font-bold text-[#283F50] tracking-wider">
-              {codigoAcceso || "..."}
-            </span>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={handleCopyCodigo}
-            disabled={!codigoAcceso}
-            className="h-9 px-3 bg-white hover:bg-slate-50 border-slate-200 text-slate-700 font-medium transition-all"
+
+        {/* Enlace de descarga de la app móvil debajo del código de vinculación */}
+        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <p className="text-xs text-slate-500">
+            Comparte el instalador oficial para que tus colaboradores descarguen la app en su dispositivo.
+          </p>
+          <a
+            href={MOBILE_APP_DOWNLOAD_URL}
+            target={MOBILE_APP_DOWNLOAD_URL.startsWith("#") ? undefined : "_blank"}
+            rel={MOBILE_APP_DOWNLOAD_URL.startsWith("#") ? undefined : "noopener noreferrer"}
+            onClick={(e) => {
+              if (MOBILE_APP_DOWNLOAD_URL.startsWith("#")) {
+                e.preventDefault();
+                showToast(
+                  "Enlace de descarga pendiente",
+                  "Próximamente se habilitará el enlace oficial para descargar la app móvil.",
+                  "success"
+                );
+              }
+            }}
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[#283F50] hover:text-[#E5A93C] bg-slate-50 hover:bg-[#FEF6E9] border border-slate-200 hover:border-[#E5A93C]/40 px-3.5 py-2 rounded-lg transition-colors self-start sm:self-auto shrink-0"
           >
-            {codigoCopiado ? (
-              <>
-                <Check className="h-4 w-4 mr-1.5 text-emerald-600" />
-                <span className="text-emerald-700 text-xs font-semibold">Copiado</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-4 w-4 mr-1.5 text-slate-500" />
-                <span className="text-xs font-medium">Copiar</span>
-              </>
-            )}
-          </Button>
+            <Download className="h-3.5 w-3.5 text-[#E5A93C]" />
+            <span>Descargar app móvil PhishWarden</span>
+            <ExternalLink className="h-3 w-3 opacity-70" />
+          </a>
         </div>
       </div>
 
@@ -745,7 +1039,7 @@ export default function UsuariosPage() {
           </div>
         </div>
         <input type="file" ref={fileInputRef} className="hidden" accept=".csv, .xlsx, .xls" onChange={handleFileUpload} />
-        <Button onClick={() => fileInputRef.current?.click()} className="bg-white/10 hover:bg-white/20 text-white border border-white/20 h-11 px-6 rounded-lg font-medium transition-colors flex-shrink-0">
+        <Button onClick={() => setIsImportModalOpen(true)} className="bg-white/10 hover:bg-white/20 text-white border border-white/20 h-11 px-6 rounded-lg font-medium transition-colors flex-shrink-0">
           <Upload className="mr-2 h-4 w-4" /> Importar archivo
         </Button>
       </div>
@@ -839,9 +1133,25 @@ export default function UsuariosPage() {
                 </span>
               )}
             </div>
-            <div className="relative w-full sm:w-72">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-              <Input placeholder="Buscar empleado..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-9 bg-slate-50 border-slate-200 h-10 rounded-lg focus-visible:ring-[#E5A93C]"/>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Input placeholder="Buscar empleado..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-9 bg-slate-50 border-slate-200 h-10 rounded-lg focus-visible:ring-[#E5A93C]"/>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleExportUsersCsv}
+                disabled={isExportingCsv || isLoading}
+                className="h-10 px-4 border-slate-200 bg-white hover:bg-slate-50 text-[#283F50] font-medium rounded-lg shrink-0"
+              >
+                {isExportingCsv ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4 text-[#E5A93C]" />
+                )}
+                Exportar CSV
+              </Button>
             </div>
           </div>
 
