@@ -31,8 +31,10 @@ function isValidUUID(id: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 }
 
-// Enlace configurable para descargar la app móvil PhishWarden (reemplazar cuando se proporcione el enlace final)
-const MOBILE_APP_DOWNLOAD_URL = process.env.NEXT_PUBLIC_MOBILE_APP_URL || "#descargar-app-movil";
+// Enlace oficial de descarga del APK móvil PhishWarden
+const MOBILE_APP_DOWNLOAD_URL =
+  process.env.NEXT_PUBLIC_MOBILE_APP_URL ||
+  "https://drive.google.com/drive/folders/13kqLuxt0gyfwpmNhi7-ibAjVNVeB7tYM";
 
 function escapeCsvCell(value: string | number | null | undefined): string {
   const str = String(value ?? "");
@@ -1005,22 +1007,12 @@ export default function UsuariosPage() {
           </p>
           <a
             href={MOBILE_APP_DOWNLOAD_URL}
-            target={MOBILE_APP_DOWNLOAD_URL.startsWith("#") ? undefined : "_blank"}
-            rel={MOBILE_APP_DOWNLOAD_URL.startsWith("#") ? undefined : "noopener noreferrer"}
-            onClick={(e) => {
-              if (MOBILE_APP_DOWNLOAD_URL.startsWith("#")) {
-                e.preventDefault();
-                showToast(
-                  "Enlace de descarga pendiente",
-                  "Próximamente se habilitará el enlace oficial para descargar la app móvil.",
-                  "success"
-                );
-              }
-            }}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-xs font-semibold text-[#283F50] hover:text-[#E5A93C] bg-slate-50 hover:bg-[#FEF6E9] border border-slate-200 hover:border-[#E5A93C]/40 px-3.5 py-2 rounded-lg transition-colors self-start sm:self-auto shrink-0"
           >
             <Download className="h-3.5 w-3.5 text-[#E5A93C]" />
-            <span>Descargar app móvil PhishWarden</span>
+            <span>Descargar APK móvil PhishWarden</span>
             <ExternalLink className="h-3 w-3 opacity-70" />
           </a>
         </div>

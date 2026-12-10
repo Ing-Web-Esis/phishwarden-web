@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Folder, Smartphone } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 interface UnjbgLandingProps {
   onSubmit: () => void;
@@ -11,7 +11,6 @@ interface UnjbgLandingProps {
 
 export function UnjbgLanding({
   onSubmit,
-  nombreEmpresa,
   submitting = false,
 }: UnjbgLandingProps) {
   const [username, setUsername] = useState("");
@@ -253,33 +252,7 @@ export function UnjbgLanding({
               </div>
             </form>
           </div>
-
-          {nombreEmpresa && (
-            <div className="pt-6 text-center border-t border-slate-100 text-[11px] text-slate-400 mt-6">
-              <span>{nombreEmpresa}</span>
-            </div>
-          )}
         </div>
-      </div>
-
-      {/* Footer estándar Moodle Moove */}
-      <div className="mt-2 mb-4 flex flex-col items-center gap-2">
-        <a
-          href="#conservacion-datos"
-          onClick={(e) => e.preventDefault()}
-          className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs px-3 py-1.5 rounded-[3px] shadow-xs transition-colors"
-        >
-          <Folder className="h-3.5 w-3.5 text-slate-500" />
-          <span>Resumen de conservación de datos</span>
-        </a>
-        <a
-          href="#app-mobile"
-          onClick={(e) => e.preventDefault()}
-          className="inline-flex items-center gap-1.5 bg-[#6d021c] hover:bg-[#580116] text-white text-xs px-3 py-1.5 rounded-[3px] shadow-xs transition-colors"
-        >
-          <Smartphone className="h-3.5 w-3.5" />
-          <span>Obtener la App Mobile</span>
-        </a>
       </div>
     </div>
   );
