@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Orange Moodle 'm' -->
+  <path
+    d="M8 50V29c0-8.2 5.4-13.5 12.8-13.5 4.9 0 8.8 2.2 11.2 6.1 2.5-3.9 6.5-6.1 11.4-6.1C51 15.5 56 20.8 56 29v21h-9.5V30.4c0-4.2-2.2-6.8-5.7-6.8-3.6 0-6 2.7-6 6.8V50h-9.5V30.4c0-4.2-2.2-6.8-5.7-6.8-3.6 0-6 2.7-6 6.8V50H8z"
+    fill="#f98012"
+  />
+  <!-- Graduation cap (mortarboard) tilted on left arch -->
+  <path
+    d="M2.5 20.5L19.5 11.5L36.5 18L19.5 26.5Z"
+    fill="#2d2d2d"
+  />
+  <path
+    d="M11 22.8V28.5C11 31.2 14.8 33.2 19.5 33.2C24.2 33.2 28 31.2 28 28.5V22.8L19.5 27Z"
+    fill="#424242"
+  />
+  <path
+    d="M6.5 21.8V31.5"
+    stroke="#2d2d2d"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <circle cx="6.5" cy="32.5" r="2" fill="#f98012" />
+</svg>

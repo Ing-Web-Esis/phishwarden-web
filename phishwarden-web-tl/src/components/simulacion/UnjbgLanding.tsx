@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 interface UnjbgLandingProps {
@@ -17,6 +17,53 @@ export function UnjbgLanding({
   const [password, setPassword] = useState("");
   const [rememberUser, setRememberUser] = useState(false);
   const [showCookiesInfo, setShowCookiesInfo] = useState(false);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "AULA VIRTUAL UNJBG";
+
+    const iconLinks = Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel*="icon"]')
+    );
+    const previousIcons = iconLinks.map((link) => ({
+      link,
+      href: link.getAttribute("href"),
+      type: link.getAttribute("type"),
+    }));
+
+    let createdLink: HTMLLinkElement | null = null;
+    if (iconLinks.length > 0) {
+      iconLinks.forEach((link) => {
+        link.href = "/moodle-favicon.svg";
+        link.type = "image/svg+xml";
+      });
+    } else {
+      createdLink = document.createElement("link");
+      createdLink.rel = "icon";
+      createdLink.type = "image/svg+xml";
+      createdLink.href = "/moodle-favicon.svg";
+      document.head.appendChild(createdLink);
+    }
+
+    return () => {
+      document.title = previousTitle;
+      previousIcons.forEach(({ link, href, type }) => {
+        if (href !== null) {
+          link.setAttribute("href", href);
+        } else {
+          link.removeAttribute("href");
+        }
+        if (type !== null) {
+          link.setAttribute("type", type);
+        } else {
+          link.removeAttribute("type");
+        }
+      });
+      if (createdLink && createdLink.parentNode) {
+        createdLink.parentNode.removeChild(createdLink);
+      }
+    };
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
