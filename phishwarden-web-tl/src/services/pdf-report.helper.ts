@@ -43,13 +43,13 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
   const riskBadgeColor = (level?: string) => {
     switch (level) {
       case 'bajo':
-        return 'background:#ECFDF5; color:#047857; border:1px solid #A7F3D0;';
+        return 'background:#F0FDF4; color:#166534; border:1px solid #BBF7D0;';
       case 'medio':
-        return 'background:#FFFBEB; color:#B45309; border:1px solid #FDE68A;';
+        return 'background:#FFFBEB; color:#92400E; border:1px solid #FDE68A;';
       case 'critico':
-        return 'background:#FFF1F2; color:#BE123C; border:1px solid #FECDD3;';
+        return 'background:#FEF2F2; color:#991B1B; border:1px solid #FECACA;';
       default:
-        return 'background:#F8FAFC; color:#475569; border:1px solid #E2E8F0;';
+        return 'background:#F8FAFC; color:#475569; border:1px solid #CBD5E1;';
     }
   };
 
@@ -63,7 +63,7 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #1e293b;
-      background: #f8fafc;
+      background: #f1f5f9;
       padding: 24px;
       line-height: 1.45;
       font-size: 13px;
@@ -72,14 +72,14 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
       position: sticky;
       top: 0;
       z-index: 100;
-      background: #283F50;
+      background: #1e293b;
       color: #fff;
       padding: 12px 24px;
       margin: -24px -24px 24px -24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
     .btn {
       cursor: pointer;
@@ -90,55 +90,56 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
       border: none;
       transition: all 0.2s;
     }
-    .btn-primary { background: #E5A93C; color: #283F50; }
-    .btn-primary:hover { background: #d49529; }
+    .btn-primary { background: #ffffff; color: #1e293b; }
+    .btn-primary:hover { background: #e2e8f0; }
     .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; margin-left: 8px; }
     .btn-secondary:hover { background: rgba(255,255,255,0.25); }
 
     .sheet {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 36px 40px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 36px 38px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.06);
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      border-bottom: 2px solid #283F50;
-      padding-bottom: 20px;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 18px;
       margin-bottom: 24px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
     .brand-icon {
       width: 38px;
       height: 38px;
-      background: #E5A93C;
-      border-radius: 8px;
+      background: #1e293b;
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #283F50;
-      font-weight: 900;
-      font-size: 20px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
     }
     .brand-title {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
-      color: #283F50;
-      letter-spacing: -0.5px;
+      color: #0f172a;
+      letter-spacing: -0.4px;
     }
     .report-meta {
       text-align: right;
       font-size: 11px;
-      color: #64748b;
+      color: #475569;
     }
     .report-meta strong {
       font-size: 13px;
@@ -149,62 +150,65 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
     .confidential-tag {
       display: inline-block;
       margin-top: 6px;
-      background: #FEF3C7;
-      color: #92400E;
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
       font-weight: 700;
-      font-size: 10px;
+      font-size: 9.5px;
       padding: 2px 8px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
+      border-radius: 3px;
+      letter-spacing: 0.6px;
     }
     .section-title {
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 700;
-      color: #283F50;
+      color: #0f172a;
       margin: 24px 0 12px 0;
-      padding-left: 8px;
-      border-left: 4px solid #E5A93C;
+      padding: 0 0 5px 10px;
+      border-left: 3px solid #1e293b;
+      border-bottom: 1px solid #e2e8f0;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      gap: 12px;
       margin-bottom: 20px;
     }
     .kpi-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
       padding: 14px;
     }
     .kpi-label {
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      color: #64748b;
+      color: #475569;
       margin-bottom: 6px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
     .kpi-value {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
-      color: #283F50;
-      line-height: 1;
+      color: #0f172a;
+      line-height: 1.1;
     }
     .kpi-sub {
-      font-size: 10px;
+      font-size: 10.5px;
       color: #64748b;
       margin-top: 6px;
     }
     .badge {
       display: inline-block;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       padding: 2px 7px;
-      border-radius: 4px;
+      border-radius: 3px;
       text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
     table {
       width: 100%;
@@ -213,31 +217,68 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
       margin-bottom: 16px;
     }
     th {
-      background: #283F50;
+      background: #1e293b;
       color: #ffffff;
       font-weight: 700;
       text-align: left;
-      padding: 7px 10px;
-      font-size: 10px;
+      padding: 8px 9px;
+      font-size: 9.5px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.35px;
     }
     td {
-      padding: 7px 10px;
+      padding: 7px 9px;
       border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
     }
     tr:nth-child(even) td { background: #f8fafc; }
+    .dept-table th {
+      padding: 7px 6px;
+      font-size: 9px;
+      letter-spacing: 0.2px;
+    }
+    .dept-table td {
+      padding: 6px 6px;
+      font-size: 10.5px;
+    }
     .text-center { text-align: center; }
     .text-right { text-align: right; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
     .two-col-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
     }
+    .sub-heading {
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-risk {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #991b1b;
+      display: inline-block;
+    }
+    .dot-safe {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #166534;
+      display: inline-block;
+    }
     .signatures {
       margin-top: 40px;
       padding-top: 20px;
-      border-top: 1px dashed #cbd5e1;
+      border-top: 1px solid #cbd5e1;
       display: flex;
       justify-content: space-around;
       page-break-inside: avoid;
@@ -247,14 +288,14 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
       width: 220px;
     }
     .signature-line {
-      border-top: 1px solid #475569;
+      border-top: 1px solid #334155;
       margin-bottom: 6px;
     }
     .footer {
       margin-top: 28px;
       text-align: center;
       font-size: 10px;
-      color: #94a3b8;
+      color: #64748b;
       border-top: 1px solid #e2e8f0;
       padding-top: 12px;
     }
@@ -291,7 +332,7 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
         <div class="brand-icon">PW</div>
         <div>
           <div class="brand-title">PhishWarden</div>
-          <p style="font-size: 11px; color: #64748b; font-weight: 500;">
+          <p style="font-size: 11px; color: #475569; font-weight: 500;">
             Plataforma de Simulación de Ciberseguridad y Riesgo Humano
           </p>
         </div>
@@ -327,7 +368,7 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
 
       <div class="kpi-card">
         <div class="kpi-label">Tasa de Clic en Enlaces</div>
-        <div class="kpi-value" style="color: #d97706;">${summary?.metricasSimulaciones.tasaClic ?? 0}%</div>
+        <div class="kpi-value">${summary?.metricasSimulaciones.tasaClic ?? 0}%</div>
         <div class="kpi-sub">
           Compromiso: ${summary?.metricasSimulaciones.tasaCompromisoCredenciales ?? 0}%
         </div>
@@ -335,7 +376,7 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
 
       <div class="kpi-card">
         <div class="kpi-label">Capacitación y Éxito</div>
-        <div class="kpi-value" style="color: #059669;">${summary?.metricasCapacitacion.tasaAprobacion ?? 0}%</div>
+        <div class="kpi-value">${summary?.metricasCapacitacion.tasaAprobacion ?? 0}%</div>
         <div class="kpi-sub">
           ${summary?.metricasCapacitacion.totalLeccionesCompletadas ?? 0} lecciones aprobadas
         </div>
@@ -364,33 +405,33 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
           <tr>
             <td><strong>${v.metodoAtaque === 'phishing' ? 'Correo Electrónico (Phishing)' : 'Mensajería SMS (Smishing)'}</strong></td>
             <td class="text-center">${v.totalEnvios}</td>
-            <td class="text-center" style="color: #d97706; font-weight: 600;">${v.totalClics}</td>
-            <td class="text-center" style="color: #e11d48; font-weight: 600;">${v.totalEnviosCredenciales}</td>
+            <td class="text-center font-semibold">${v.totalClics}</td>
+            <td class="text-center font-semibold">${v.totalEnviosCredenciales}</td>
             <td class="text-center font-bold">${v.tasaClic}%</td>
-            <td class="text-center font-bold" style="color: #e11d48;">${v.tasaCompromiso}%</td>
+            <td class="text-center font-bold">${v.tasaCompromiso}%</td>
           </tr>`,
                 )
                 .join('')
-            : '<tr><td colspan="6" class="text-center" style="color:#94a3b8;">Sin datos en el periodo.</td></tr>'
+            : '<tr><td colspan="6" class="text-center" style="color:#64748b;">Sin datos en el periodo.</td></tr>'
         }
       </tbody>
     </table>
 
     <!-- 3. Desglose Departamental -->
     <div class="section-title">3. Comparativa de Riesgo por Departamento</div>
-    <table>
+    <table class="dept-table">
       <thead>
         <tr>
           <th>Área / Departamento</th>
-          <th class="text-center">Colaboradores</th>
-          <th class="text-center">Score Promedio</th>
+          <th class="text-center">Colab.</th>
+          <th class="text-center">Score</th>
           <th class="text-center">Nivel</th>
-          <th class="text-center">Simulaciones</th>
+          <th class="text-center">Simulac.</th>
           <th class="text-center">Clics</th>
-          <th class="text-center">Credenciales</th>
-          <th class="text-center">Vulnerabilidad</th>
+          <th class="text-center">Credenc.</th>
+          <th class="text-center">Vulnerab.</th>
           <th class="text-center">Reportes</th>
-          <th class="text-center">Capacitados</th>
+          <th class="text-center">Capacit.</th>
         </tr>
       </thead>
       <tbody>
@@ -402,20 +443,20 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
           <tr>
             <td><strong>${d.departamento || 'Sin departamento'}</strong></td>
             <td class="text-center">${d.totalColaboradores}</td>
-            <td class="text-center" style="font-weight: 700;">${d.scoreRiesgoPromedio}</td>
+            <td class="text-center font-bold">${d.scoreRiesgoPromedio}</td>
             <td class="text-center">
               <span class="badge" style="${riskBadgeColor(d.nivelRiesgo)}">${d.nivelRiesgo}</span>
             </td>
             <td class="text-center">${d.simulacionesRecibidas}</td>
-            <td class="text-center" style="color:#d97706;">${d.clicsEnSimulacion}</td>
-            <td class="text-center" style="color:#e11d48;">${d.credencialesComprometidas}</td>
-            <td class="text-center font-bold" style="color:${d.tasaVulnerabilidad > 20 ? '#e11d48' : '#059669'};">${d.tasaVulnerabilidad}%</td>
-            <td class="text-center" style="color:#059669; font-weight:600;">${d.reportesRealizados}</td>
+            <td class="text-center">${d.clicsEnSimulacion}</td>
+            <td class="text-center">${d.credencialesComprometidas}</td>
+            <td class="text-center font-bold">${d.tasaVulnerabilidad}%</td>
+            <td class="text-center">${d.reportesRealizados}</td>
             <td class="text-center">${d.leccionesCompletadas}</td>
           </tr>`,
                 )
                 .join('')
-            : '<tr><td colspan="10" class="text-center" style="color:#94a3b8;">Sin departamentos evaluados.</td></tr>'
+            : '<tr><td colspan="10" class="text-center" style="color:#64748b;">Sin departamentos evaluados.</td></tr>'
         }
       </tbody>
     </table>
@@ -424,8 +465,9 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
     <div class="section-title">4. Cuadro de Colaboradores Clave (Top 5)</div>
     <div class="two-col-grid">
       <div>
-        <div style="font-weight: 700; color: #be123c; margin-bottom: 8px; font-size: 11px; text-transform: uppercase;">
-          Intervención Prioritaria (Mayor Riesgo)
+        <div class="sub-heading">
+          <span class="dot-risk"></span>
+          <span>Intervención Prioritaria (Mayor Riesgo)</span>
         </div>
         <table>
           <thead>
@@ -445,20 +487,21 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
               <tr>
                 <td><strong>${u.nombre}</strong><br><span style="color:#64748b; font-size:9px;">${u.correo}</span></td>
                 <td class="text-center">${u.departamento}</td>
-                <td class="text-center" style="color:#e11d48; font-weight:700;">${u.simulacionesFallidas}</td>
+                <td class="text-center font-bold">${u.simulacionesFallidas}</td>
                 <td class="text-center font-bold">${u.scoreRiesgo}</td>
               </tr>`,
                     )
                     .join('')
-                : '<tr><td colspan="4" class="text-center" style="color:#94a3b8;">Sin incidentes críticos.</td></tr>'
+                : '<tr><td colspan="4" class="text-center" style="color:#64748b;">Sin incidentes críticos.</td></tr>'
             }
           </tbody>
         </table>
       </div>
 
       <div>
-        <div style="font-weight: 700; color: #047857; margin-bottom: 8px; font-size: 11px; text-transform: uppercase;">
-          Líderes de Seguridad (Mejores Defensores)
+        <div class="sub-heading">
+          <span class="dot-safe"></span>
+          <span>Líderes de Seguridad (Mejores Defensores)</span>
         </div>
         <table>
           <thead>
@@ -477,13 +520,13 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
                       (u) => `
               <tr>
                 <td><strong>${u.nombre}</strong><br><span style="color:#64748b; font-size:9px;">${u.correo}</span></td>
-                <td class="text-center" style="color:#d97706; font-weight:700;">${u.puntosCapacitacion}</td>
-                <td class="text-center" style="color:#059669; font-weight:700;">${u.reportesRealizados}</td>
+                <td class="text-center font-bold">${u.puntosCapacitacion}</td>
+                <td class="text-center font-bold">${u.reportesRealizados}</td>
                 <td class="text-center font-bold">${u.rachaDiasSeguros}d</td>
               </tr>`,
                     )
                     .join('')
-                : '<tr><td colspan="4" class="text-center" style="color:#94a3b8;">Sin datos de líderes.</td></tr>'
+                : '<tr><td colspan="4" class="text-center" style="color:#64748b;">Sin datos de líderes.</td></tr>'
             }
           </tbody>
         </table>
@@ -494,12 +537,12 @@ export function generateExecutivePdfReport(options: GeneratePdfReportOptions): v
     <div class="signatures">
       <div class="signature-box">
         <div class="signature-line"></div>
-        <strong style="color: #283F50;">Dirección de Ciberseguridad</strong>
+        <strong style="color: #0f172a;">Dirección de Ciberseguridad</strong>
         <p style="font-size: 10px; color: #64748b;">Responsable de Seguridad de la Información</p>
       </div>
       <div class="signature-box">
         <div class="signature-line"></div>
-        <strong style="color: #283F50;">Auditoría Interna / TI</strong>
+        <strong style="color: #0f172a;">Auditoría Interna / TI</strong>
         <p style="font-size: 10px; color: #64748b;">Revisión y Cumplimiento Normativo</p>
       </div>
     </div>

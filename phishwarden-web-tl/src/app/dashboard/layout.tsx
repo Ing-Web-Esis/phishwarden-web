@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { 
   LayoutGrid, Send, BookOpen, Globe, Users, BarChart2, 
-  Settings, HelpCircle, Bell, ChevronDown, MoreHorizontal, LogOut, User, Menu, X
+  Settings, HelpCircle, Bell, MoreHorizontal, LogOut, User, Menu, X
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -162,20 +162,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
 
           <div className="px-6 mb-6">
-            <button className="w-full flex items-center justify-between bg-white/10 hover:bg-white/20 transition-colors border border-white/10 rounded-lg p-3">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded bg-[#E5A93C] flex items-center justify-center text-xs font-bold text-[#283F50]">
-                  {inicialesEmpresa}
-                </div>
-                <div className="text-left">
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Organización</p>
-                  <p className="text-sm text-white font-medium leading-none truncate max-w-[110px]">
-                    {nombreEmpresa}
-                  </p>
-                </div>
+            <div className="w-full flex items-center gap-3 bg-white/10 border border-white/10 rounded-lg p-3">
+              <div className="h-8 w-8 rounded bg-[#E5A93C] flex items-center justify-center text-xs font-bold text-[#283F50] shrink-0">
+                {inicialesEmpresa}
               </div>
-              <ChevronDown className="h-4 w-4 text-slate-400" />
-            </button>
+              <div className="text-left min-w-0 flex-1">
+                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Organización</p>
+                <p className="text-sm text-white font-medium leading-tight truncate">
+                  {nombreEmpresa}
+                </p>
+              </div>
+            </div>
           </div>
 
           <nav className="px-4 space-y-1">
